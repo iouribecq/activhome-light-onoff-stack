@@ -1,4 +1,10 @@
-// Activhome Light ON/OFF Stack - v0.1.7 (no-build, dependency-free)
+// Activhome Light ON/OFF Stack - v0.1.8 (no-build, dependency-free)
+//
+// CHANGELOG v0.1.8:
+// - CORRECTIF: éditeur visuel vide avec les versions récentes de Home Assistant.
+//   HA peut appeler setConfig() avant d'insérer l'éditeur dans la page : la zone de
+//   dessin (shadowRoot) n'existait pas encore, le rendu échouait sans bruit et n'était
+//   jamais retenté. La zone de dessin est désormais créée dès la construction.
 //
 // CHANGELOG v0.1.7:
 // - NOUVEAU: option `icon_action` (niveau carte) pour choisir ce que fait l'icône (ampoule) :
@@ -1011,6 +1017,12 @@
   }
 
   class ActivhomeLightOnoffStackEditor extends HTMLElement {
+    constructor() {
+      super();
+      // v0.1.8 : zone de dessin créée tout de suite, quel que soit l'ordre d'appel de HA
+      this.attachShadow({ mode: "open" });
+    }
+
     set hass(hass) {
       this._hass = hass;
       if (this._form) this._form.hass = hass;
@@ -1055,6 +1067,7 @@
 
     _ensureRendered() {
       if (this._rendered) return;
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
       this._rendered = true;
 
       this.shadowRoot.innerHTML = `
